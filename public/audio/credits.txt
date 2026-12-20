@@ -1,0 +1,17 @@
+engine.wav, honk_1.wav, impact_1.wav, impact_2.wav
+Godot Truck Town, MIT, see Godot-license.md
+https://github.com/godotengine/godot-demo-projects/tree/master/3d/truck_town/vehicles
+
+OGG samples from Kenney Impact Sounds (CC0), shortened filenames
+https://kenney.nl/assets/impact-sounds
+https://github.com/Boyquotes/kenney-impact-sounds-for-godot
+
+Edited, filtered, normalized and crossfaded samples:
+key, stop, idle: Filmscore, Jeep Wrangler Engine Start 2, CC0
+https://freesound.org/people/Filmscore/sounds/828777/
+exhaust, pull, rev, high, coast: Luciano's Classics, Jeep Wrangler (1992) engine and exhaust sound, CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+https://commons.wikimedia.org/wiki/File:Jeep_Wrangler_(1992)_-_engine_and_exhaust_sound_(YouTube_gSgrlqsHQOw).opus
+roof: Framefive, Rain_inside_of_a_Car.wav, CC0
+https://freesound.org/people/Framefive/sounds/143120/
+thunder0-2: Fission9, Distant Thunder 1, CC0
+https://freesound.org/people/Fission9/sounds/581122/

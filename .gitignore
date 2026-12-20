@@ -1,0 +1,16 @@
+node_modules/
+dist/
+raw/
+recordings/
+*.jpg
+*.wav
+*.webm
+*.blend1
+.env
+.env.*
+!.env.example
+
+!public/**/*.jpg
+!public/*.jpg
+!public/**/*.wav
+!public/**/*.webm

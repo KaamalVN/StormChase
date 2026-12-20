@@ -1,0 +1,12 @@
+Poly Haven, CC0. Sources and artists listed on the asset pages.
+https://polyhaven.com/a/tree_small_02
+https://polyhaven.com/a/island_tree_02
+https://polyhaven.com/a/grass_medium_01
+https://polyhaven.com/a/shrub_02
+https://polyhaven.com/a/flower_gazania
+https://polyhaven.com/a/rock_07
+https://polyhaven.com/a/weathered_plank_siding
+https://polyhaven.com/a/rusty_corrugated_iron
+https://polyhaven.com/a/muddy_tracks
+https://polyhaven.com/a/dry_mud_field_001
+Mesh optimization and canopy sampling in prepare-valley.mjs.
