@@ -48,7 +48,7 @@ export function prairie(scene,world,box,floor,plants){
  const nearTrees=[]
  const loader=new T.TextureLoader()
  for(const type of ['diff','nor_gl']){
-  const tex=loader.load('/grass_'+type+'.jpg')
+  const tex=loader.load(import.meta.env.BASE_URL+'grass_'+type+'.jpg')
   tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(680,680);tex.anisotropy=8
   if(type==='diff'){tex.colorSpace=T.SRGBColorSpace;floor.material.map=tex}
   else floor.material.normalMap=tex

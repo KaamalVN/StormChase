@@ -6,11 +6,11 @@ function finish(color,roughness=.55,metalness=.08,file){
  const m=new T.MeshStandardMaterial({color,roughness,metalness})
  if(file){
   const loader=new T.TextureLoader()
-  m.normalMap=loader.load('/'+file+'.jpg')
+  m.normalMap=loader.load(import.meta.env.BASE_URL+file+'.jpg')
   m.normalScale.setScalar(.78)
-  m.roughnessMap=loader.load('/'+file+'_rough.jpg')
+  m.roughnessMap=loader.load(import.meta.env.BASE_URL+file+'_rough.jpg')
   m.roughness=.94
-  m.map=loader.load('/'+file+'_diff.jpg',tex=>{
+  m.map=loader.load(import.meta.env.BASE_URL+file+'_diff.jpg',tex=>{
    const c=document.createElement('canvas')
    c.width=c.height=1024
    const ctx=c.getContext('2d')

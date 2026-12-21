@@ -2,22 +2,22 @@ import * as T from 'three'
 import {elevation} from './basin'
 const loader=new T.TextureLoader()
 export function surfaceMap(name,type='diff',repeat=1){
- const map=loader.load('/valley/'+name+'_'+type+'_1k.jpg')
+ const map=loader.load(import.meta.env.BASE_URL+'valley/'+name+'_'+type+'_1k.jpg')
  map.colorSpace=type==='diff'?T.SRGBColorSpace:T.NoColorSpace
  map.wrapS=map.wrapT=T.RepeatWrapping
  map.repeat.setScalar(repeat);map.anisotropy=4
  return map
 }
 export async function loadPlants(){
- const manifest=await (await fetch('/valley/meshes.json')).json()
+ const manifest=await (await fetch(import.meta.env.BASE_URL+'valley/meshes.json')).json()
  return Promise.all(manifest.map(async entry=>{
   const {texture,length,id,mask}=entry
-  const file=await (await fetch('/valley/'+texture+'.bin')).arrayBuffer()
+  const file=await (await fetch(import.meta.env.BASE_URL+'valley/'+texture+'.bin')).arrayBuffer()
   const g=new T.BufferGeometry(),data=new T.InterleavedBuffer(new Float32Array(file,0,length),8)
   for(const [key,size,start] of [['position',3,0],['normal',3,3],['uv',2,6]])g.setAttribute(key,new T.InterleavedBufferAttribute(data,size,start))
   g.setIndex(new T.BufferAttribute(new Uint32Array(file,length*4),1))
   const map=surfaceMap(texture),normalMap=surfaceMap(texture,'nor_gl')
-  const alphaMap=mask?loader.load('/valley/'+id+'.png'):null
+  const alphaMap=mask?loader.load(import.meta.env.BASE_URL+'valley/'+id+'.png'):null
   for(const tex of [map,normalMap,alphaMap])if(tex)tex.flipY=false
   const mat=new T.MeshStandardMaterial({map,normalMap,alphaMap,alphaTest:mask?.42:0,side:T.DoubleSide,roughness:.89})
   return {g,mat,id}

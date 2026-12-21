@@ -51,7 +51,7 @@ export class JeepAudio{
    this.loops[id]={g,source:osc}
   }
   await Promise.all(files.map(async f=>{
-   const res=await fetch('/audio/'+f)
+   const res=await fetch(import.meta.env.BASE_URL+'audio/'+f)
    this.samples[f.split('.')[0]]=await c.decodeAudioData(await res.arrayBuffer())
   }))
   for(const id of ['idle','exhaust','pull','rev','high','coast','roof'])this.loop(id,this.samples[id])

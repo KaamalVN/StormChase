@@ -18,8 +18,8 @@ function pattern(){
 export function lighting(scene,model,sky,sun,hemi){
  const flags={night:false,head:false,dome:false}
  if(sky){
- const moon=new T.TextureLoader().load('/moon.jpg')
- const clouds=new T.TextureLoader().load('/approaching_storm.jpg')
+ const moon=new T.TextureLoader().load(import.meta.env.BASE_URL+'moon.jpg')
+ const clouds=new T.TextureLoader().load(import.meta.env.BASE_URL+'approaching_storm.jpg')
  clouds.wrapS=T.RepeatWrapping
  sky.material.uniforms={solar:{value:new T.Vector3()},haze:{value:scene.fog.color},bolt:{value:new T.Vector3()},dusk:{value:0},night:{value:false},moon:{value:moon},clouds:{value:clouds},storm:{value:0},elapsed:{value:0},flash:{value:0}}
  sky.material.vertexShader='varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}'
