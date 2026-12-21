@@ -27,6 +27,7 @@ export function menu(renderer,state,view,sound,hunt){
  }
  function play(){
   if(!started){
+   hunt.selectType(hunt.free?'Dynamic':type)
    state.inside=true;state.player.collider.setEnabled(false)
    view.orbit=true;view.pitch=-.12;view.yaw=0
    started=true
@@ -35,7 +36,10 @@ export function menu(renderer,state,view,sound,hunt){
   apply()
  }
  const restart=()=>location.reload()
- function choose(index){
+ const types=['Dynamic','Normal','Fire','Water','Wedge']
+ let type='Dynamic'
+ function choose(index,selected=type){
+  sessionStorage.setItem('hunt-type',selected)
   sessionStorage.setItem('hunt-index',index)
   sessionStorage.setItem('brief','true')
   restart()
@@ -45,21 +49,26 @@ export function menu(renderer,state,view,sound,hunt){
   for(let i=1;i<=3;i++){
    const best=localStorage.getItem('best-time-'+i)
    const locked=i>Number(localStorage.getItem('hunt-progress')||1)
-   buttons['0'+i+'   '+routes[i-1]+(locked?'   /   Locked':best?'   /   '+best+' s':'')]=locked?null:()=>choose(i)
+   buttons['0'+i+'   '+routes[i-1]+(locked?'   /   Locked':best?'   /   '+best+' s':'')]=locked?null:()=>choose(i,options.querySelector("select")?.value)
   }
-  page('Hunts','<p>Clear each storm to unlock the next route.</p>',{...buttons,Back:home})
+  const picker=renderer.isWebGPURenderer?'<label>Tornado type<select aria-label="Tornado type">'+types.map(t=>'<option'+(type===t?' selected':'')+'>'+t+'</option>').join('')+'</select></label>':''
+  page('Select hunt',picker+'<p>Choose a route. Clear it to unlock the next.</p>',{...buttons,Back:home})
  }
  function home(){
+  if(!started)type='Dynamic'
   if(hunt.end){
    page(hunt.end,'<p>'+hunt.report+'</p>',{...(hunt.won&&mission<3?{'Next hunt':()=>choose(mission+1)}:{}),'Retry':()=>choose(mission),'Main menu':restart})
   }else if(started)page('Paused','',{'Resume':play,'Settings':config,[hunt.free?'Leave free roam':'Abandon hunt']:restart})
-  else page('','',{'Start hunt':brief,'Free roam':()=>page('Free roam','<p>Explore Red Basin without a countdown or vehicle loss. Intercept as many storms as you like. Each neutralization starts a new weather cycle.</p><p>Use <b>F</b> to brake and anchor within 32 m of the storm. Charge three times at least 40 m apart. <b>R</b> rights the Jeep for free.</p>',{'Explore':()=>{hunt.free=true;play()},Back:home}),'Select hunt':missions,'Settings':config,'Controls':controls})
+  else page('','',{'Start hunt':brief,'Free roam':()=>page('Free roam','<p>Follow the radar to intercept storms of levels 1–5. Orange marks fuel tanks, blue marks ponds. Each cleared storm opens a new chase 1.5–2 km ahead. No countdown or vehicle loss.</p><p>Use <b>F</b> to brake and anchor within 32 m of the storm. Charge three times at least 40 m apart. <b>R</b> rights the Jeep for free.</p>',{'Explore':()=>{hunt.free=true;play()},Back:home}),'Select hunt':missions,'Settings':config,'Controls':controls})
  }
  function brief(){
-  page('0'+mission+' / '+routes[mission-1],'<p>Neutralize the tornado before it escapes. You have <b>'+(7-mission)+' minutes</b>. Follow the amber track on your radar and stop ahead of the storm.</p><p>Press <b>F</b> to brake and anchor automatically below 18 km/h. Within <b>32 m</b> of the core, the roof array charges automatically. Each site holds one third. Release with <b>F</b> and move at least <b>40 m</b> to recharge.</p><p>Three full charges trigger the pulse. You have 5 seconds of wind protection after releasing.</p>',{'Deploy':play,'Controls':controls,'Back':home})
+  const stored=sessionStorage.getItem('hunt-type')
+  sessionStorage.removeItem('hunt-type')
+  if(renderer.isWebGPURenderer&&types.includes(stored))type=stored
+  page('0'+mission+' / '+routes[mission-1]+(type==='Dynamic'?'':' · '+type),'<p>Neutralize the tornado before it escapes. You have <b>'+(7-mission)+' minutes</b>. Follow the amber track on your radar and stop ahead of the storm.</p><p>Press <b>F</b> to brake and anchor automatically below 18 km/h. Within <b>32 m</b> of the core, the roof array charges automatically. Each site holds one third. Release with <b>F</b> and move at least <b>40 m</b> to recharge.</p><p>Three full charges trigger the pulse. You have 5 seconds of wind protection after releasing.</p>',{'Deploy':play,'Controls':controls,'Back':home})
  }
  function controls(){
-  const rows=['Drive / brake / reverse|W A S D','Handbrake|Space','Deploy / release anchors|F','Recover Jeep (−15 s)|R','Switch camera|V','Look / orbit|Mouse','Enter / exit stationary Jeep|E','Walk / sprint / jump|WASD · Shift · Space','Wiper speed|G','Headlights / cabin / horn|H · L · B','Mute / pause|M · Esc']
+  const rows=['Drive / brake / reverse|W A S D','Handbrake|Space','Deploy / release anchors|F','Recover Jeep (−15 s)|R','Switch camera|V','Look / orbit|Mouse','Enter / exit stationary Jeep|E','Walk / sprint / jump|WASD · Shift · Space','Wiper speed|G',...(renderer.isWebGPURenderer?['Advance time of day|T']:[]),'Headlights / cabin / horn|H · L · B','Mute / pause|M · Esc']
   page('Controls',rows.map(s=>'<label>'+s.replace('|','<b>')+'</b></label>').join(''),{Back:config})
  }
  function config(){

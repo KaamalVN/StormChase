@@ -1,3 +1,4 @@
+import {neutralizer} from './neutralizer'
 import {surface} from './course'
 import {Vector3,MathUtils} from 'three'
 const {clamp,damp}=MathUtils
@@ -37,6 +38,7 @@ export class JeepAudio{
   this.ambient.connect(limiter)
   this.panGain=c.createGain()
   this.filter.connect(this.pan).connect(this.panGain).connect(limiter).connect(this.master).connect(this.analyser).connect(c.destination)
+  this.device=neutralizer(c,this.filter)
   const noise=c.createBuffer(1,3*c.sampleRate,c.sampleRate)
   const data=noise.getChannelData(0)
   for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
@@ -159,7 +161,7 @@ export class JeepAudio{
     this.play('generic_light',roll*.14,.63)
    }
    w.rib=rib
-   mix[surface(x,z)]+=.25;contact+=.25
+   mix[surface(x-(car.roadX?.(z)??0),z)]+=.25;contact+=.25
    slip=Math.max(slip,w.slip)
   }
   this.surface=mix

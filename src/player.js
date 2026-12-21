@@ -31,7 +31,7 @@ export class Player {
     if(v.y>0&&move.y<v.y*dt-.001)v.y=0
     const next=new V().copy(this.collider.translation()).add(move)
     // Avoid sinking at shallow contacts with the large ground slab.
-    next.y=Math.max(.892,next.y)
+    if(!this.terrain)next.y=Math.max(.892,next.y)
     this.collider.setTranslation(next)
     this.eye.copy(this.collider.translation()).y+=.78
   }

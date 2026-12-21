@@ -9,7 +9,9 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "test": "node physics-test.mjs",
-    "test:browser": "node hunt-test.mjs"
+    "test:browser": "node gpu-test.mjs --timed",
+    "test:roam": "node gpu-test.mjs",
+    "test:night": "node gpu-test.mjs --night"
   },
   "type": "module"
 }

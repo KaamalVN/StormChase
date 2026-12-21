@@ -40,6 +40,7 @@ function device(model){
 export function createHunt(state,view,storm,sound){
  const {car}=state,b=car.body,rig=device(car.model)
  const h={locked:false,remaining:360-60*(mission-1),health:100,total:0,site:0,pulse:0,deployed:0,charging:false}
+ h.selectType=type=>storm.selectType(type)
  const map=document.querySelector('#scope'),c=map.getContext('2d')
  const tex=new T.CanvasTexture(map);tex.colorSpace=T.SRGBColorSpace
  car.model.getObjectByName('MAST_FEED').material.map=tex
@@ -54,7 +55,7 @@ export function createHunt(state,view,storm,sound){
   if(!state.inside||state.moving||h.pulse)return
   if(k==='KeyR'){
    h.armed=false;car.release=5;if(h.locked)unlock()
-   const p=b.translation()
+   const p=storm.recover?.(b.translation())??b.translation()
    b.setTranslation(new V(p.x,p.y+1.7,p.z),true)
    b.setRotation(new T.Quaternion(),true)
    b.setAngvel(new V(),true);b.setLinvel(new V(),true)
@@ -100,7 +101,7 @@ export function createHunt(state,view,storm,sound){
   if(new V(0,1,0).applyQuaternion(car.model.quaternion).y<.4)roll+=dt
   else roll=0
   if(roll>2)h.health-=dt*4
-  if(h.distance<16&&!h.locked&&!car.release&&storm.age>16)h.health-=dt*3
+  if(h.distance<12+storm.level*2&&!h.locked&&!car.release&&storm.age>16)h.health-=dt*(1+storm.level+storm.fire*4)
   if(h.free)h.health=100
   if(h.remaining<=0||h.health<=0){finish(false);return}
   if(h.locked)h.deployed+=dt
@@ -136,9 +137,20 @@ export function createHunt(state,view,storm,sound){
   c.strokeStyle='#285054';c.lineWidth=2
   for(let i=1;i<=5;i++){c.beginPath();c.arc(0,0,i*43,0,7);c.stroke()}
   c.save();c.rotate(yaw)
-  c.fillStyle='#496469';c.fillRect(p.x*scale-3,-450,6,900)
+  c.strokeStyle='#496469';c.lineWidth=5;c.beginPath()
+  for(let y=-450;y<=450;y+=5)c.lineTo((p.x-(storm.roadX?.(p.z-y/scale)??0))*scale,y)
+  c.stroke()
+  if(storm.pond){
+   const index=Math.floor(p.z/200)
+   c.fillStyle='#256582'
+   for(let k=index-10;k<=index+10;k++){
+    const pond=storm.pond(k)
+    if(!pond)continue
+    c.beginPath();c.ellipse((p.x-pond.cx)*scale,(p.z-pond.cz)*scale,pond.rx*scale,pond.rz*scale,0,0,Math.PI*2);c.fill()
+   }
+  }
   for(const house of storm.homes){
-   c.fillStyle=house.dead?'#824638':'#a3ad96'
+   c.fillStyle=house.dead?'#824638':house.fuel?'#ff8c39':'#a3ad96'
    c.fillRect((p.x-house.x)*scale,(p.z-house.z)*scale,7,6)
   }
   c.strokeStyle='#ffcd62';c.setLineDash([7,5]);c.lineWidth=4;c.beginPath()
@@ -157,11 +169,15 @@ export function createHunt(state,view,storm,sound){
   c.fillStyle='#dcff6e';c.beginPath();c.moveTo(0,-16);c.lineTo(13,13);c.lineTo(0,7);c.lineTo(-13,13);c.fill()
   c.restore()
   c.fillStyle='white';c.font='bold 25px monospace';c.fillText(Math.round(h.distance)+' m',14,33)
-  c.fillText(h.locked?'LOCKED':'MOBILE',378,33)
+  c.fillText(h.locked?'LOCKED':'MOBILE',369,33)
+  c.fillStyle=storm.fire>.15?'#ff9053':storm.spray>.22?'#89e9ff':'#dcff6e'
+  c.font='bold 22px monospace'
+  c.fillText('L'+storm.level+'  '+storm.kind.toUpperCase(),14,284)
   tex.needsUpdate=true
  }
  h.draw=()=>{
   rig(h)
+  sound.device?.(h)
   const now=performance.now()
   if(now>nextMap){radar();nextMap=now+72}
   map.hidden=!state.inside||!view.orbit

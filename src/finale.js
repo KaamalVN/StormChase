@@ -48,7 +48,7 @@ export function finale(model,storm){
   const angle=Math.atan2(direction.x,direction.z)+.72-t*.223
   const radius=7+wide*83
   camera.position.set(origin.x-Math.sin(angle)*radius,origin.y+.5+wide*28,origin.z-Math.cos(angle)*radius)
-  camera.position.y=Math.max(camera.position.y,elevation(camera.position.x,camera.position.z)+3)
+  camera.position.y=Math.max(camera.position.y,(storm.height||elevation)(camera.position.x,camera.position.z)+3)
   camera.lookAt(origin.clone().lerp(target,.05+.93*wide))
   camera.fov=54+wide*5;camera.updateProjectionMatrix()
  }

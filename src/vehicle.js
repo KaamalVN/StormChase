@@ -22,17 +22,27 @@ export class Vehicle {
     for(const [x,y,z,h,offset] of [[1.04,.43,2.35,.85,0],[.91,.39,1.58,1.67,-.59],[.41,.35,.18,1.31,-2.49]]){
       world.createCollider(R.ColliderDesc.cuboid(x,y,z).setTranslation(0,h,offset).setDensity(0).setFriction(.36),b)
     }
+    // Rounded, inset tire guards catch side impacts without fighting the springs.
+    for(const {hub} of this.wheels){
+      const {x,z}=hub.position
+      world.createCollider(R.ColliderDesc.ball(.285).setTranslation(x*.91,.54,z).setDensity(0).setFriction(.1),b)
+    }
     b.recomputeMassPropertiesFromColliders()
   }
   step(keys,active){
     const b=this.body,{p,q}=pose(b)
     const up=new V(0,1,0).applyQuaternion(q),forward=new V(0,0,1).applyQuaternion(q)
     const vel=new V().copy(b.linvel())
+    const level=this.water?.(p.x,p.z)
+    if(level!=null&&p.y<level){
+      const depth=clamp(level-p.y,0,1.5)
+      b.applyImpulse(vel.clone().multiplyScalar(-mass*dt*depth*2.3).addScaledVector(new V(0,1,0),mass*dt*depth*10),true)
+    }
     const speed=this.speed=vel.dot(forward)
     const pedal=active?(+keys.has('KeyW')-keys.has('KeyS')):0
     const brake=pedal*speed<-.35
     const hand=keys.has('Space')&&active
-    const park=!active||(!pedal&&Math.abs(speed)<.25)
+    const park=this.braking||!active||(!pedal&&Math.abs(speed)<.25)
     const steering=active?(+keys.has('KeyA')-keys.has('KeyD')):0
     this.steer=damp(this.steer,steering*(.045+.51/(1+(speed/7.6)**2)),7,dt)
     this.rim.setRotationFromAxisAngle(axis,this.steer*10)
@@ -45,7 +55,9 @@ export class Vehicle {
       const top=new V(x,.85,z).applyQuaternion(q).add(p)
       const down=up.clone().negate()
       const hit=cast(this.world,top,down,1.05,b)
-      w.hub.position.y=hit?clamp(.85-hit.timeOfImpact+radius,.28,.68):.28
+      const support=hit?Math.max(.78,up.dot(hit.normal)):1
+      const travel=hit?hit.timeOfImpact-radius*(1/support-1):1.05
+      w.hub.position.y=clamp(.85-travel+radius,.275,.71)
       w.point=null
       if(!hit)continue
       const n=new V().copy(hit.normal)
@@ -54,7 +66,7 @@ export class Vehicle {
       const v=new V().copy(b.velocityAtPoint(point))
       // Static compression of 12 cm with asymmetric rebound damping.
       const vertical=v.dot(n)
-      const load=clamp((.97-hit.timeOfImpact)*46000-vertical*(vertical>0?5600:3800),0,26000)
+      const load=clamp((.97-travel)*46000-vertical*(vertical>0?5600:3800),0,26000)
       const f=forward.clone().applyAxisAngle(up,angle).projectOnPlane(n).normalize()
       const side=n.clone().cross(f)
       const longitudinal=v.dot(f)

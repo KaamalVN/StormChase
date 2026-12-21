@@ -17,7 +17,7 @@ export function rain(scene,model){
  const local=new T.Vector3(),inv=new T.Quaternion()
  let phase=0,angle=0,acc=0
  return (dt,cam,wind,r,mode,car,sound)=>{
-  drops.visible=r>.01;drops.material.opacity=.21*r
+  drops.visible=r>.01;drops.material.opacity=.125*r
   const eye=cam.position
   for(let i=0;i<points.length;i+=6){
    for(let j=0;j<3;j++){
@@ -26,7 +26,7 @@ export function rain(scene,model){
     const a=points[i+j]=base+T.MathUtils.euclideanModulo(points[i+j]+v*dt-base+14,28)-14
     points[i+j+3]=a+v*.022
    }
-   if(points[i+1]<0)points[i+4]=points[i+1]
+   if(points[i+1]<model.position.y-2)points[i+4]=points[i+1]
    if(Math.abs(points[i]-model.position.x)<3&&Math.abs(points[i+2]-model.position.z)<3){
     local.fromArray(points,i).sub(model.position).applyQuaternion(inv.copy(model.quaternion).invert())
     if(Math.abs(local.x)<.99&&local.y<2.15&&local.z<1.1&&local.z>-2.36)points[i+4]=points[i+1]

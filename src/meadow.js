@@ -20,7 +20,7 @@ export function meadow(scene,uniforms){
  vertexShader:`
  attribute vec4 seed;
  attribute vec3 trait;
- uniform float time,gust,strength;
+ uniform float time,gust,strength,gold;
  uniform vec3 storm;
  varying vec3 pigment;
  varying float fog;
@@ -41,6 +41,10 @@ export function meadow(scene,uniforms){
    vec2 xz=root.xy+axis*position.x*trait.x+(bend+axis*trait.y*.62)*root.z*y*y;
    vec3 p=vec3(xz.x,h+root.z*y*(1.-length(bend)*y*.53)-.044,xz.y);
    pigment=mix(vec3(.114,.146,.044),vec3(.34,.324,.111),smoothstep(.25,1.24,trait.y+trait.z*.42))*(.16+y*.88)*(.75+.35*trait.z);
+   float clump=.5+.25*sin(root.x*.42+root.y*.36)+.25*sin(root.y*.19-root.x*.37);
+   pigment*=mix(vec3(1.),vec3(1.85,1.02,.5),gold*(.45+.55*clump));
+   pigment+=vec3(.54,.27,.054)*gold*y*y*trait.y;
+   pigment*=.62+.55*clump;
    fog=smoothstep(12.,136.,distance(cameraPosition,p));
    gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  }`,

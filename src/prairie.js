@@ -8,7 +8,21 @@ function foliage(tree,variant){
  const canvas=document.createElement('canvas')
  canvas.width=canvas.height=tree?768:256
  const c=canvas.getContext('2d')
- if(tree){
+ if(variant>=6){
+  c.fillStyle='#34271e';c.fillRect(375,48,16,720)
+  for(let j=0;j<420;j++){
+   const y=22+Math.random()*640,side=j%2?1:-1
+   const span=side*(21+y*.46)*(.32+.68*Math.random())
+   c.strokeStyle=['#243325','#435135','#586234','#20291e'][j%4]
+   c.lineWidth=3
+   c.beginPath();c.moveTo(384,y)
+   for(let k=1;k<=45;k++){
+    const u=k/45,x=384+u*span,h=y+Math.abs(span)*(.49*u-.26*u*u)
+    c.lineTo(x,h);c.lineTo(x+side*Math.random()*19,h-Math.random()*32*(1.2-u));c.moveTo(x,h)
+   }
+   c.stroke()
+  }
+ }else if(tree){
   c.scale(.75,.75)
   function limb(x,y,len,a,depth){
    const u=x+Math.sin(a)*len,v=y-Math.cos(a)*len
@@ -84,8 +98,9 @@ export function prairie(scene,world,box,floor,plants){
  const time={value:0},storm={value:new T.Vector3()},gust={value:0},strength={value:0}
  const dummy=new T.Object3D()
  const illumination={value:1}
- meadow(scene,{time,storm,gust,strength,illumination,mist:{value:scene.fog.color}})
- for(const tree of [true])for(let variant=0;variant<6;variant++){
+ const gold={value:0}
+ meadow(scene,{gold,time,storm,gust,strength,illumination,mist:{value:scene.fog.color}})
+ for(const tree of [true])for(let variant=0;variant<9;variant++){
   const mat=new T.MeshStandardMaterial({map:foliage(tree,variant),alphaTest:.34,side:T.DoubleSide,roughness:.96})
     mat.onBeforeCompile=s=>{
    s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>', 'if(abs(dot(normalize(vNormal),normalize(vViewPosition)))<.17)discard;\n#include <alphatest_fragment>')
@@ -93,7 +108,7 @@ export function prairie(scene,world,box,floor,plants){
    Object.assign(s.uniforms,{time,storm,gust,strength})
    s.vertexShader='uniform float time,gust,strength;uniform vec3 storm;\n'+s.vertexShader.replace('#include <project_vertex>',`
     vec4 wp=instanceMatrix*vec4(transformed,1.);
-    if(distance(cameraPosition.xz,instanceMatrix[3].xz)<78.){gl_Position=vec4(2.,2.,2.,1.);return;}
+    if(distance(cameraPosition.xz,instanceMatrix[3].xz)<${variant>=6?'0.':'78.'}){gl_Position=vec4(2.,2.,2.,1.);return;}
     vec2 q=wp.xz-storm.xz;
     float wave=sin(time*3.+wp.x*.29+wp.z*.15)+.4*sin(time*6.+wp.x*.8);
     vec2 wind=vec2(gust,.2*gust)+strength*vec2(-q.y-q.x*.45,q.x-q.y*.45)*1100./(dot(q,q)+83.);
@@ -102,19 +117,19 @@ export function prairie(scene,world,box,floor,plants){
     vec4 mvPosition=viewMatrix*wp;
     gl_Position=projectionMatrix*mvPosition;`)
   }
-  const count=tree?465:1950
+  const count=variant>=6?1350:465
   const field=new T.InstancedMesh(new T.PlaneGeometry(1,1,1,tree?7:2).translate(0,.5,0),mat,count*(tree?3:2))
   for(let i=0;i<count;i++){
    const s=Math.random()<.5?1:-1
    const cluster=i%149
-   const x=i===0?(variant%2?1:-1)*(9+variant*1.8):i<8?s*(17+Math.random()*66):s*(tree?20+Math.abs(Math.sin(cluster*12.78+variant))*(cluster%3?1860:158)+Math.random()*48:4.72+Math.random()**2*72)
-   const z=i===0?9+variant*11:i<8?Math.random()*440-33:tree?Math.cos(cluster*5.24+variant)*1920+Math.random()*60:Math.random()*260-54
+   const x=variant>=6?(cluster%2?1:-1)*(58+Math.abs(Math.sin(cluster*13.75))*(cluster%5?1480:180)+Math.random()*59):i===0?(variant%2?1:-1)*(9+variant*1.8):i<8?s*(17+Math.random()*66):s*(tree?20+Math.abs(Math.sin(cluster*12.78+variant))*(cluster%3?1860:158)+Math.random()*48:4.72+Math.random()**2*72)
+   const z=variant>=6?(cluster<9?104+cluster*41:Math.cos(cluster*6.05)*1890)+Math.random()*66:i===0?9+variant*11:i<8?Math.random()*440-33:tree?Math.cos(cluster*5.24+variant)*1920+Math.random()*60:Math.random()*260-54
    const patch=(1+Math.sin(x*.56+z*.18)*Math.cos(z*.27-x*.14))*.5
-   const h=i===0?11:tree?(variant<2?2+Math.random()*5:6+Math.random()*13):(.16+Math.random()*.58)*(.45+patch)
+   const h=variant>=6?7+Math.random()*17:i===0?11:tree?(variant<2?2+Math.random()*5:6+Math.random()*13):(.16+Math.random()*.58)*(.45+patch)
    const tint=new T.Color().setHSL(.18+.058*Math.sin(variant+patch*2),.28,.45+.39*patch)
-   dummy.position.set(x,elevation(x,z)-.2,z);dummy.scale.set(h*(tree?.54+Math.random()*.65:1.45),h,1)
+   dummy.position.set(x,elevation(x,z)-.2,z);dummy.scale.set(h*(variant>=6?.26+Math.random()*.29:tree?.54+Math.random()*.65:1.45),h,1)
    const id=variant%2?'island_tree_02':'tree_small_02'
-   nearTrees.push({id,x,z,scale:h/(variant%2?3.39:4.53),yaw:Math.random()*6.28})
+   if(variant<6)nearTrees.push({id,x,z,scale:h/(variant%2?3.39:4.53),yaw:Math.random()*6.28})
    const planes=3
    const yaw=Math.random()*Math.PI
    for(let j=0;j<planes;j++){
@@ -130,7 +145,7 @@ export function prairie(scene,world,box,floor,plants){
   for(const y of [.54,1.08])box(x,y,z+3,.08,.13,6,0x937451).castShadow=false
  }
  const refresh=grove(scene,plants,nearTrees,{time,storm,gust,strength})
- return (t,center,speed,f,lum,cam)=>{refresh(cam);illumination.value=lum;time.value=t;storm.value.copy(center);gust.value=speed;strength.value=f}
+ return (t,center,speed,f,lum,cam)=>{gold.value=scene.userData.gold;refresh(cam);illumination.value=lum;time.value=t;storm.value.copy(center);gust.value=speed;strength.value=f}
 }
 
 

@@ -21,7 +21,7 @@ export function lightning(scene,storm){
    geo.translate(...a.clone().lerp(b,.5));parts.push(geo)
   }
   const root=storm.strike
-  root.set(storm.center.x+(Math.random()<.5?-1:1)*(31+Math.random()*74),87,storm.center.z+Math.random()*60-20)
+  root.set(storm.center.x+(Math.random()<.5?-1:1)*(31+Math.random()*74),storm.center.y+87,storm.center.z+Math.random()*60-20)
   const ground=root.clone().add(new V(Math.random()*54-27,-87,Math.random()*50-25))
   arc(root,ground,.225,7)
   for(let i=0;i<3;i++)arc(root,root.clone().add(new V(Math.random()*120-60,-Math.random()*24,Math.random()*70-35)),.106,5)

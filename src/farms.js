@@ -8,7 +8,7 @@ const finishes=[new T.MeshStandardMaterial({vertexColors:true}),...[wood,iron].m
 }))]
 const cream=0xf5e6c9,metal=0x55575a,glass=0x263642
 export function buildings(scene,x,y,z,index){
- const type=index%7,barn=type===1||type===5
+ const type=index%8,barn=type===1||type===5
  const lists=[[],[],[]],parts=[]
  let half=[4.8,3.1,5.6]
  const color=[0xe9dcc1,0xcd4f32,0xb6c6b4,0xe6d3b0,0x81938e,0x973927,0xaabbb2][type]
@@ -36,7 +36,19 @@ export function buildings(scene,x,y,z,index){
   g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v.normalize()))
   add(g,0,t,...a.map((k,i)=>(k+b[i])/2))
  }
- if(type===2){
+ if(type===7){
+  half=[5,3.7,3.1]
+  box(0,0x787472,0,.06,0,10,.55,6)
+  for(const X of [-2.42,2.42]){
+   cyl(0,0xe8dcca,X,3.4,0,2.15,6.4)
+   cyl(2,metal,X,6.88,0,2.22,.61,.48)
+   cyl(0,0xa93319,X,5.1,0,2.17,.74)
+   for(const h of [.6,2,4,6.56])cyl(0,metal,X,h,0,2.18,.076)
+   for(const a of [-.24,.24])cyl(0,metal,X+a,3.6,2.21,.04,6.9)
+   for(let h=.5;h<7;h+=.39)box(0,metal,X,h,2.21,.54,.04,.06)
+   for(const side of [-1,1])box(0,0xd63314,X,3.25,side*2.17,.95,.95,.05,Math.PI/4)
+  }
+ }else if(type===2){
   half=[4.7,5.6,2.3]
   for(const s of [-1,1]){
    const X=2.29*s,H=8+s*1.6

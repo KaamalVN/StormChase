@@ -37,7 +37,10 @@ export class View {
       const hit=cast(state.world,center,dir,6.8,car.body)
       const limit=hit?Math.max(.3,hit.timeOfImpact-.24):6.8
       this.distance=Math.min(limit,damp(this.distance,limit,5,dt))
-      c.position.copy(center).addScaledVector(dir,this.distance)
+      // Dampen suspension impulses without smoothing the wheel contact or physics.
+    const prevY=c.position.y
+    c.position.copy(center).addScaledVector(dir,this.distance)
+    if(!hit&&Math.abs(prevY-c.position.y)<.65)c.position.y=damp(prevY,c.position.y,14,dt)
       c.lookAt(center)
       return
     }
